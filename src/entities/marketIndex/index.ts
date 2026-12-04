@@ -1,1 +1,0 @@
-export { marketId } from "./query";

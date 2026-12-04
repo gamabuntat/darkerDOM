@@ -1,5 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { createEffect, omit } from "solid-js";
+import { X } from "@lucide/solid";
 
 import { cn } from "../lib/cn";
 
@@ -16,23 +17,14 @@ type Props = JSX.DialogHtmlAttributes<HTMLDialogElement> & {
 export function Modal(_props: Props) {
   let api!: ModalApi;
 
-  createEffect(
-    () => {},
-    () => {
-      const backdropClickHandler = (e: PointerEvent) => {
-        const target = e.target;
-        const backdropClick = target === api.el;
+  const backdropClickHandler = (e: MouseEvent) => {
+    const target = e.target;
+    const backdropClick = target === api.el;
 
-        if (backdropClick) {
-          api.el.close();
-        }
-      };
-
-      api.el.addEventListener("click", backdropClickHandler);
-
-      return () => api.el.removeEventListener("click", backdropClickHandler);
+    if (backdropClick) {
+      api.el.close();
     }
-  );
+  };
 
   return (
     <dialog
@@ -49,17 +41,24 @@ export function Modal(_props: Props) {
         },
         _props.ref,
       ]}
-      {...omit(_props, "ref", "open", "onClose", "children", "class")}
-      class="h-1 min-h-full min-w-full bg-transparent"
+      onClick={backdropClickHandler}
+      {...omit(_props, "ref", "children", "class", "setApi")}
+      class="h-dvh min-h-dvh w-full min-w-full justify-center bg-transparent backdrop:bg-transparent open:flex"
     >
-      <div
-        class={cn(
-          "item-center relative top-1/2 mx-auto flex max-h-[calc(100dvh-var(--spacing)*10)] w-fit max-w-[calc(100%-var(--spacing)*10)] min-w-sm -translate-y-1/2 flex-col overflow-auto",
-          _props.class
-        )}
-      >
-        <header>Hellow</header>
-        <article>{_props.children}</article>
+      <div class={cn("flex h-full w-full max-w-prose flex-col", _props.class)}>
+        <header class="flex w-full justify-end-safe px-0.5">
+          <button
+            onClick={() => api.close()}
+            type="button"
+            aria-label="close modal"
+          >
+            <X />
+          </button>
+        </header>
+        <div class="flex flex-1 flex-col-reverse overflow-hidden">
+          <div onClick={() => api.close()} class="flex-1" />
+          <div class="max-h-full">{_props.children}</div>
+        </div>
       </div>
     </dialog>
   );

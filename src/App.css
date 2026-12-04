@@ -1,7 +1,13 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 @layer base {
   body {
     min-height: 100dvh;
+    background-color: var(--color-background);
   }
+}
+
+@theme {
+  --color-background: oklch(0.88 0 0);
+  --max-w-prose: 60ch;
 }
